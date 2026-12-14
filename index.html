@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>Working in Progress</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #090909;
+      color: #f3f3f3;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,.055), transparent 55%);
+    }
+    main {
+      position: relative;
+      padding: 2rem;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 5rem);
+      line-height: 1.05;
+      font-weight: 650;
+      letter-spacing: .12em;
+    }
+    .subtitle {
+      margin-top: 1.1rem;
+      color: #777;
+      font-size: .75rem;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    .radio {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      border: 1px solid #292929;
+      border-radius: 12px;
+      background: rgba(18,18,18,.88);
+      color: #eee;
+      backdrop-filter: blur(12px);
+    }
+    .radio button {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 13px;
+      background: #eee;
+      color: #111;
+      font: inherit;
+      font-size: .8rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .radio button:hover { background: #ccc; }
+    .radio span { color: #aaa; font-size: .78rem; }
+    @media (max-width: 520px) {
+      .radio { left: 14px; right: 14px; bottom: 14px; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>WORKING IN PROGRESS</h1>
+    <div class="subtitle">Something is coming</div>
+  </main>
+
+  <div class="radio">
+    <button id="toggleRadio" type="button">▶ Play radio</button>
+    <span>Radio Taraf</span>
+  </div>
+
+  <audio id="radio" preload="none" autoplay>
+    <source src="http://asculta.radiotaraf.ro:7100/;" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const radio = document.getElementById("radio");
+    const button = document.getElementById("toggleRadio");
+
+    function updateButton() {
+      button.textContent = radio.paused ? "▶ Play radio" : "Ⅱ Pause radio";
+    }
+
+    // Browsers may block autoplay until the visitor interacts with the page.
+    radio.play().then(updateButton).catch(updateButton);
+
+    button.addEventListener("click", async () => {
+      if (radio.paused) {
+        try { await radio.play(); } catch (error) {
+          button.textContent = "Radio unavailable";
+          return;
+        }
+      } else {
+        radio.pause();
+      }
+      updateButton();
+    });
+
+    radio.addEventListener("error", () => {
+      button.textContent = "Radio unavailable";
+    });
+  </script>
+</body>
+</html>
