@@ -17,6 +17,14 @@
       color: #f3f3f3;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
+    #squares {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #squares canvas { display: block; }
     body::before {
       content: "";
       position: fixed;
@@ -76,6 +84,8 @@
   </style>
 </head>
 <body>
+  <div id="squares" aria-hidden="true"></div>
+
   <main>
     <h1>WORKING IN PROGRESS</h1>
     <div class="subtitle">Something is coming</div>
@@ -86,9 +96,8 @@
     <span>Radio Taraf</span>
   </div>
 
-  <audio id="radio" preload="none" autoplay>
-    <source src="http://asculta.radiotaraf.ro:7100/;" type="audio/mpeg">
-  </audio>
+  <!-- The stream must be HTTPS: browsers block HTTP audio on an HTTPS page. -->
+  <audio id="radio" src="https://ddos.radiotaraf.ro/7100/stream" preload="none"></audio>
 
   <script>
     const radio = document.getElementById("radio");
@@ -103,7 +112,10 @@
 
     button.addEventListener("click", async () => {
       if (radio.paused) {
+        radio.load(); // Reconnect, so playback resumes live and recovers from errors.
+        button.textContent = "Loading…";
         try { await radio.play(); } catch (error) {
+          if (error.name === "AbortError") return updateButton();
           button.textContent = "Radio unavailable";
           return;
         }
@@ -116,6 +128,36 @@
     radio.addEventListener("error", () => {
       button.textContent = "Radio unavailable";
     });
+  </script>
+
+  <!-- particles.js (MIT): https://github.com/VincentGarreau/particles.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js" integrity="sha512-Kef5sc7gfTacR7TZKelcrRs15ipf7+t+n7Zh6mKNJbmW+/RRdCW9nwfLn4YX0s2nO6Kv5Y2ChqgIakaC6PW09A==" crossorigin="anonymous"></script>
+  <script>
+    // Small drifting squares, joined by thin lines when they are close together.
+    if (window.particlesJS) {
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      particlesJS("squares", {
+        particles: {
+          number: { value: 80, density: { enable: true, value_area: 800 } },
+          color: { value: "#ffffff" },
+          shape: { type: "edge" }, // "edge" is the library's name for a square
+          opacity: { value: 0.45, random: true },
+          size: { value: 3.5, random: true },
+          line_linked: { enable: true, distance: 150, color: "#ffffff", opacity: 0.22, width: 1 },
+          move: { enable: true, speed: reducedMotion ? 0.5 : 1.5, out_mode: "out" }
+        },
+        interactivity: {
+          detect_on: "window",
+          events: {
+            onhover: { enable: true, mode: "grab" },
+            onclick: { enable: false },
+            resize: true
+          },
+          modes: { grab: { distance: 180, line_linked: { opacity: 0.5 } } }
+        },
+        retina_detect: true
+      });
+    }
   </script>
 </body>
 </html>
